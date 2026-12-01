@@ -1258,7 +1258,8 @@ namespace Go
                 if (CheckImmovablePointAtDiagonal(tryMove, captureBoard))
                     return true;
                 //check opponent at diagonal
-                if (!tryBoard.GetDiagonalNeighbours().Any(n => tryBoard[n] == c.Opposite())) return false;
+                if (!tryBoard.OpponentGroupsAtDiagonalNeighbour().Any())
+                    return false;
                 //check immovable point at diagonal on capture
                 if (CheckImmovablePointAtDiagonalOnCapture(tryMove, captureBoard))
                     return true;
@@ -1333,7 +1334,7 @@ namespace Go
             if (CheckPointNextToCornerInConnectAndDie(tryMove))
                 return false;
             //check opponent at diagonal
-            if (tryBoard.GetDiagonalNeighbours().Any(n => tryBoard[n] == c.Opposite()))
+            if (tryBoard.OpponentGroupsAtDiagonalNeighbour().Any())
                 return true;
             //check hostile groups
             if (WallHelper.HostileNeighbourGroups(captureBoard, tryBoard.MoveGroup))
@@ -1707,7 +1708,7 @@ namespace Go
             else
             {
                 //check multi-point group
-                if (!tryBoard.GetDiagonalNeighbours().Any(n => tryBoard[n] == c.Opposite())) return false;
+                if (!tryBoard.OpponentGroupsAtDiagonalNeighbour().Any()) return false;
                 if (LinkHelper.GetGroupDiagonals(tryBoard, ngroup).Any(n => tryBoard[n.Move] == c)) return false;
                 if (tryBoard.GetNeighbourGroups(ngroup).Count(s => s != tryBoard.MoveGroup) <= 1)
                     return true;
@@ -2850,6 +2851,7 @@ namespace Go
         /// Check one point move <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_Corner_A40" />
         /// Check opponent at diagonal neighbour <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_Corner_A136" />
         /// Check point above side <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_Corner_B6" />
+        /// Check corner point at diagonal <see cref="UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_20261124_7" />
         /// Check opponent at stone neighbour <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_XuanXuanGo_A41_2" />
         /// <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_WuQingYuan_Q31453" />
         /// Check one point opponent at stone neighbour <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260903_8" />
@@ -2870,7 +2872,7 @@ namespace Go
                 //check opponent at stone neighbour
                 if (tryBoard.GetGroupsFromStoneNeighbours().Any()) return false;
                 //check opponent at diagonal neighbour
-                if (tryBoard.GetDiagonalNeighbours().Any(n => tryBoard[n] == c.Opposite() && tryBoard.GetNeighbourGroups().Contains(tryBoard.GetGroupAt(n))))
+                if (tryBoard.OpponentGroupsAtDiagonalNeighbour().Any(n => tryBoard.GetNeighbourGroups().Contains(n)))
                     return false;
                 return true;
             }
@@ -2880,6 +2882,9 @@ namespace Go
                 Boolean rc = tryBoard.GetStoneNeighbours().Any(n => currentBoard.IsPointAboveSide(n) && WallHelper.IsNonKillableGroup(currentBoard, n));
                 if (!rc) return false;
             }
+            //check corner point at diagonal
+            if (opponentMove == null && tryBoard.MoveGroup.Points.Count > 1 && tryBoard.GetDiagonalNeighbours().Any(n => tryBoard.CornerPoint(n)))
+                return false;
             //check opponent at stone neighbour
             List<Group> ngroups = tryBoard.GetGroupsFromStoneNeighbours();
             if (opponentMove == null && ngroups.Any(n => n.Liberties.Count <= n.Neighbours.Count * 0.5 && !WallHelper.IsNonKillableGroup(tryBoard, n)))
@@ -3357,12 +3362,20 @@ namespace Go
 
         /// <summary>
         /// Restore survival neutral move. 
-        /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260921_6" />
+        /// <see cref="UnitTestProject.SpecificNeutralMoveTest.SpecificNeutralMoveTest_20261124_7" />
+        /// <see cref="UnitTestProject.SpecificNeutralMoveTest.SpecificNeutralMoveTest_20261124_7_2" />
         /// </summary>
         public static void RestoreSurvivalNeutralMove(Game g, List<GameTryMove> tryMoves, List<GameTryMove> redundantTryMoves)
         {
-            if (!g.GameInfo.MovablePointsOnly) return;
-            List<GameTryMove> neutralPointMoves = redundantTryMoves.Where(e => e.IsNeutralPoint).ToList();
+            if (!g.GameInfo.MovablePointsOnly.Any()) return;
+            List<GameTryMove> neutralPointMoves = redundantTryMoves.Where(e => e.IsNeutralPoint && g.GameInfo.MovablePointsOnly.Contains(e.Move)).ToList();
+            if (neutralPointMoves.Count == 0) return;
+            //remove unnecessary moves
+            neutralPointMoves.RemoveAll(n => n.MoveGroupLiberties == 1);
+            neutralPointMoves.RemoveAll(n => !n.TryGame.Board.OpponentGroupsAtStoneAndDiagonalNeighbour().Any());
+            if (neutralPointMoves.Count == 0) return;
+
+            //check specific neutral point
             GameTryMove tryMove = GetSpecificNeutralMove(g, neutralPointMoves);
             if (tryMove != null)
                 tryMoves.Add(tryMove);
@@ -3375,10 +3388,11 @@ namespace Go
         public static GameTryMove GetSpecificNeutralMove(Game g, List<GameTryMove> neutralPointMoves)
         {
             GameTryMove tryMove = null;
-            List<Group> immovableGroups = IsImmovableKill(g).ToList();
+            Content c = neutralPointMoves.First().MoveContent;
+            List<Group> immovableGroups = IsImmovableKill(g, c).ToList();
             if (immovableGroups.Any())
                 tryMove = immovableGroups.Select(gr => SpecificKillWithImmovablePoints(g.Board, neutralPointMoves, gr)).FirstOrDefault(n => n != null);
-            else
+            if (tryMove == null)
                 tryMove = SpecificKillWithLibertyFight(g.Board, neutralPointMoves);
             return tryMove;
         }
@@ -3389,11 +3403,10 @@ namespace Go
         /// Covered eye liberty <see cref="UnitTestProject.SpecificNeutralMoveTest.SpecificNeutralMoveTest_Scenario_XuanXuanGo_A54_3" />
         /// One liberty <see cref="UnitTestProject.SpecificNeutralMoveTest.SpecificNeutralMoveTest_Scenario_TianLongTu_Q16827_4" />
         /// </summary>
-        public static IEnumerable<Group> IsImmovableKill(Game g)
+        public static IEnumerable<Group> IsImmovableKill(Game g, Content c)
         {
-            foreach (Group killerGroup in GroupHelper.GetKillerGroups(g.Board))
+            foreach (Group killerGroup in GroupHelper.GetKillerGroups(g.Board, c.Opposite()))
             {
-                Content c = killerGroup.Content;
                 List<Group> ngroups = g.Board.GetNeighbourGroups(killerGroup).Where(n => n.Liberties.Count == 3).ToList();
                 foreach (Group ngroup in ngroups)
                 {
@@ -3536,7 +3549,7 @@ namespace Go
                     if (b.GetGroupsFromStoneNeighbours().Any(n => LinkHelper.FindDiagonalCut(b, n, true).Any()))
                         return tryMove;
                     //check covered eye
-                    if (LinkHelper.GetGroupDiagonals(g.Board, killerGroup).Any(n => (EyeHelper.FindCoveredEye(g.Board, n.Move, c.Opposite()) || EyeHelper.CoveredPointWithinTwoPointGroup(g.Board, n.Move, c.Opposite())) && g.Board.GetGroupsFromStoneNeighbours(n.Move, c).All(s => s.Liberties.Count > 1) && g.Board.GetDiagonalNeighbours(n.Move).Any(s => g.Board[s] == c.Opposite() && !WallHelper.IsNonKillableGroup(g.Board, s))))
+                    if (LinkHelper.GetGroupDiagonals(g.Board, killerGroup).Any(n => (EyeHelper.FindCoveredEye(g.Board, n.Move, c.Opposite()) || EyeHelper.CoveredPointWithinTwoPointGroup(g.Board, n.Move, c.Opposite())) && g.Board.GetGroupsFromStoneNeighbours(n.Move, c).All(s => s.Liberties.Count > 1) && g.Board.OpponentGroupsAtDiagonalNeighbour(n.Move, c.Opposite()).Any(s => !WallHelper.IsNonKillableGroup(g.Board, s))))
                         return tryMove;
                     //check covered point
                     if (b.GetGroupsFromStoneNeighbours().Any(n => n.Liberties.Count == 3 && n.Liberties.Any(s => b.PointWithinMiddleArea(s) && ImmovableHelper.FindEmptyTigerMouth(b, s, c.Opposite()) && LinkHelper.TigerMouthThreatGroup(b, s, c.Opposite()) == null && EyeHelper.IsPlainCovered(b, s, c.Opposite()))))
@@ -4689,6 +4702,9 @@ namespace Go
             //check one empty space left
             if (KillerFormationHelper.SuicideMoveValidWithOneEmptySpaceLeft(tryBoard))
                 return false;
+            //check one point diagonal group
+            if (ImmovableHelper.CheckPreAtariAtOnePointDiagonalGroup(tryMove))
+                return false;
             return true;
         }
 
@@ -4696,6 +4712,7 @@ namespace Go
         /// Check non killable for multi-point move.
         /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260902_8" />
         /// Check non killable groups at stone neighbour <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260921_7" />
+        /// Check end game move <see cref="UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_20261124_7" />
         /// Check opponent move group <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_XuanXuanGo_A26_2" />
         /// Check opponent groups <see cref="UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_Scenario_Corner_A80" />
         /// Check diagonal point <see cref="UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_Scenario_WindAndTime_Q30332" />
@@ -4712,7 +4729,8 @@ namespace Go
             HashSet<Group> opponentGroups = tryBoard.OpponentGroupsAtStoneAndDiagonalNeighbour();
             if (opponentGroups.Count <= 1)
             {
-                if (opponentGroups.Any(n => ImmovableHelper.CheckConnectAndDie(tryBoard, n) && n.Liberties.Any(s => GroupHelper.CheckKillerGroupPoints(tryBoard, s, c.Opposite()) != null)))
+                //check end game move
+                if (opponentGroups.Any(n => n.Liberties.Any(s => GroupHelper.CheckKillerGroupPoints(tryBoard, s, c.Opposite()) != null && tryBoard.GetGroupsFromStoneNeighbours(s, c).Count == 1)))
                     return false;
                 //check opponent move group
                 if (opponentMove != null)

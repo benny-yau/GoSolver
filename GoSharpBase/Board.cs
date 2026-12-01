@@ -421,6 +421,17 @@ namespace Go
         }
 
         /// <summary>
+        /// Opponent groups at diagonal neighbour.
+        /// </summary>
+        public HashSet<Group> OpponentGroupsAtDiagonalNeighbour(Point? p = null, Content c = Content.Unknown)
+        {
+            if (p == null) p = this.Move.Value;
+            if (c == Content.Unknown) c = this[p.Value];
+            List<Point> opponentPoints = this.GetDiagonalNeighbours(p).Where(n => this[n] == c.Opposite()).ToList();
+            return this.GetGroupsFromPoints(opponentPoints);
+        }
+
+        /// <summary>
         /// Opponent groups at stone and diagonal neighbour.
         /// </summary>
         public HashSet<Group> OpponentGroupsAtStoneAndDiagonalNeighbour(Point? p = null, Content c = Content.Unknown)

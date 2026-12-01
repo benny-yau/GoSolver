@@ -871,6 +871,12 @@
             Two pre-atari moves <see cref="!:UnitTestProject.PreAtariMoveTest.PreAtariMoveTest_Scenario_Corner_A55" />
             </summary>
         </member>
+        <member name="M:Go.ImmovableHelper.CheckPreAtariAtOnePointDiagonalGroup(Go.GameTryMove)">
+            <summary>
+            Check pre-atari at one point diagonal group. 
+            <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20261130_8" />
+            </summary>
+        </member>
         <member name="M:Go.KillerFormationHelper.IsKillerFormationFromFunc(Go.Board,Go.Group)">
             <summary>
             Is killer formation from func.
@@ -2265,6 +2271,7 @@
             Check one point move <see cref="!:UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_Corner_A40" />
             Check opponent at diagonal neighbour <see cref="!:UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_Corner_A136" />
             Check point above side <see cref="!:UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_Corner_B6" />
+            Check corner point at diagonal <see cref="!:UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_20261124_7" />
             Check opponent at stone neighbour <see cref="!:UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_XuanXuanGo_A41_2" />
             <see cref="!:UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_WuQingYuan_Q31453" />
             Check one point opponent at stone neighbour <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20260903_8" />
@@ -2377,7 +2384,8 @@
         <member name="M:Go.RedundantMoveHelper.RestoreSurvivalNeutralMove(Go.Game,System.Collections.Generic.List{Go.GameTryMove},System.Collections.Generic.List{Go.GameTryMove})">
             <summary>
             Restore survival neutral move. 
-            <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20260921_6" />
+            <see cref="!:UnitTestProject.SpecificNeutralMoveTest.SpecificNeutralMoveTest_20261124_7" />
+            <see cref="!:UnitTestProject.SpecificNeutralMoveTest.SpecificNeutralMoveTest_20261124_7_2" />
             </summary>
         </member>
         <member name="M:Go.RedundantMoveHelper.GetSpecificNeutralMove(Go.Game,System.Collections.Generic.List{Go.GameTryMove})">
@@ -2386,7 +2394,7 @@
             <see cref="!:UnitTestProject.SpecificNeutralMoveTest.SpecificNeutralMoveTest_Scenario_XuanXuanQiJing_Weiqi101_B51" />
             </summary>
         </member>
-        <member name="M:Go.RedundantMoveHelper.IsImmovableKill(Go.Game)">
+        <member name="M:Go.RedundantMoveHelper.IsImmovableKill(Go.Game,Go.Content)">
             <summary>
             Is immovable kill.
             Conditions for specific kill with immovable points. <see cref="!:UnitTestProject.SpecificNeutralMoveTest.SpecificNeutralMoveTest_Scenario_XuanXuanGo_A54" />
@@ -2689,6 +2697,7 @@
             Check non killable for multi-point move.
             <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20260902_8" />
             Check non killable groups at stone neighbour <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20260921_7" />
+            Check end game move <see cref="!:UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_20261124_7" />
             Check opponent move group <see cref="!:UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_XuanXuanGo_A26_2" />
             Check opponent groups <see cref="!:UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_Scenario_Corner_A80" />
             Check diagonal point <see cref="!:UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_Scenario_WindAndTime_Q30332" />

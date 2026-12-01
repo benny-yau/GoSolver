@@ -820,6 +820,36 @@ namespace Go
                     }
                 }
             }
+            //check one point diagonal group
+            if (CheckPreAtariAtOnePointDiagonalGroup(tryMove))
+                return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Check pre-atari at one point diagonal group. 
+        /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261130_8" />
+        /// </summary>
+        public static Boolean CheckPreAtariAtOnePointDiagonalGroup(GameTryMove tryMove)
+        {
+            Board tryBoard = tryMove.TryGame.Board;
+            Content c = tryBoard.MoveGroup.Content;
+            if (tryBoard.PointWithinMiddleArea())
+                return false;
+            foreach (Group group in tryBoard.OpponentGroupsAtDiagonalNeighbour())
+            {
+                if (group.Points.Count != 1) continue;
+                if (!LinkHelper.GetDiagonalsAtStoneNeighbours(tryBoard, group.Points.First(), c).Any()) continue;
+                foreach ((Group dgroup, Link<Point> dlink) in LinkHelper.GetDiagonalGroupsWithoutCut(group, tryBoard))
+                {
+                    List<Point> points = LinkHelper.PointsBetweenDiagonals(dlink);
+                    Point p = points.FirstOrDefault(n => tryBoard[n] == Content.Empty);
+                    if (p.IsEmpty() || !tryBoard.PointWithinMiddleArea(p)) continue;
+                    Point? q = ImmovableHelper.FindTigerMouth(tryBoard, p, c.Opposite());
+                    if (q == null || tryBoard.PointWithinMiddleArea(q)) continue;
+                    return true;
+                }
+            }
             return false;
         }
         #endregion

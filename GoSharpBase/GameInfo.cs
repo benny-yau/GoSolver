@@ -77,14 +77,14 @@ namespace Go
             }
         }
 
-        Boolean? movablePointsOnly;
-        public Boolean MovablePointsOnly
+        List<Point> movablePointsOnly;
+        public List<Point> MovablePointsOnly
         {
             get
             {
                 if (movablePointsOnly == null)
-                    movablePointsOnly = movablePoints.Except(killMovablePoints).Any();
-                return movablePointsOnly.Value;
+                    movablePointsOnly = movablePoints.Except(killMovablePoints).ToList();
+                return movablePointsOnly;
             }
         }
 
