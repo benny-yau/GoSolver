@@ -196,9 +196,11 @@ namespace Go
             return false;
         }
 
-        public static Boolean TargetWithAnyNonKillableGroup(Board board, Point move, Content c)
+        public static Boolean TargetWithAnyNonKillableGroup(Board board, Point move, Content c, Boolean nonKillableBySetup = false)
         {
-            if (board.GetGroupsFromStoneNeighbours(move, c).Any(n => WallHelper.IsNonKillableGroup(board, n)))
+            if (nonKillableBySetup && board.GetGroupsFromStoneNeighbours(move, c).Any(n => WallHelper.IsNonKillableFromSetupMoves(board, n)))
+                    return true;
+            if (!nonKillableBySetup && board.GetGroupsFromStoneNeighbours(move, c).Any(n => WallHelper.IsNonKillableGroup(board, n)))
                 return true;
             return false;
         }

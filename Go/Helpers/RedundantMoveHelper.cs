@@ -1500,6 +1500,7 @@ namespace Go
         /// Check connect and die at diagonal move <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanQiJing_A61" />
         /// Check weak group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanQiJing_A39" />
         /// <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanQiJing_Weiqi101_B74_3" />
+        /// Check liberty fight <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261202_6" />
         /// </summary>
         private static Boolean CheckOnePointMoveDiagonalsInConnectAndDie(GameTryMove tryMove, Board captureBoard)
         {
@@ -1554,6 +1555,13 @@ namespace Go
                     if (b2.GetStoneAndDiagonalNeighbours(b.Move.Value).Any(n => b2[n] == Content.Empty && !WallHelper.NoEyeForSurvival(b2, n, c)))
                         return false;
                 }
+            }
+            //check liberty fight
+            foreach (Group ngroup in captureBoard.GetGroupsFromStoneNeighbours(move, c))
+            {
+                if (ngroup.Liberties.Count != 3) continue;
+                if (LinkHelper.FindDiagonalCutForLibertyFight(captureBoard, ngroup))
+                    return false;
             }
             return true;
         }
@@ -2883,7 +2891,7 @@ namespace Go
                 if (!rc) return false;
             }
             //check corner point at diagonal
-            if (opponentMove == null && tryBoard.MoveGroup.Points.Count > 1 && tryBoard.GetDiagonalNeighbours().Any(n => tryBoard.CornerPoint(n)))
+            if (opponentMove == null && tryBoard.MoveGroup.Points.Count > 1 && tryBoard.GetDiagonalNeighbours().Any(n => tryBoard.CornerPoint(n)) && LinkHelper.GetPreviousMoveGroup(currentBoard, tryBoard).Any(n => n.Liberties.Count <= 3))
                 return false;
             //check opponent at stone neighbour
             List<Group> ngroups = tryBoard.GetGroupsFromStoneNeighbours();
@@ -4730,7 +4738,7 @@ namespace Go
             if (opponentGroups.Count <= 1)
             {
                 //check end game move
-                if (opponentGroups.Any(n => n.Liberties.Any(s => GroupHelper.CheckKillerGroupPoints(tryBoard, s, c.Opposite()) != null && tryBoard.GetGroupsFromStoneNeighbours(s, c).Count == 1)))
+                if (opponentGroups.Any(n => n.Liberties.Any(s => GroupHelper.CheckKillerGroupPoints(tryBoard, s, c.Opposite()) != null) && n.Liberties.Where(s => GroupHelper.CheckKillerGroupPoints(tryBoard, s, c.Opposite()) == null).All(s => WallHelper.TargetWithAnyNonKillableGroup(tryBoard, s, c.Opposite(), true))))
                     return false;
                 //check opponent move group
                 if (opponentMove != null)
