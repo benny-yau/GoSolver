@@ -273,11 +273,10 @@ namespace Go
             Board b = board.MakeMoveOnNewBoard(p, c, overrideKo);
             if (b == null) return (true, null);
             if (b.MoveGroupLiberties != 1) return (false, b);
+            if (!overrideKo)
+                return (true, b);
             if (KoHelper.IsKoFight(b))
-            {
-                if (overrideKo) return (false, b);
-                return (true, null);
-            }
+                return (false, b);
             return (true, b);
         }
 

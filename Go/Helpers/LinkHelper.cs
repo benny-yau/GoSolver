@@ -749,6 +749,26 @@ namespace Go
         }
 
         /// <summary>
+        /// Double atari on target groups.
+        /// </summary>
+        public static Boolean DoubleAtariOnTargetGroups(Board board, List<Group> targetGroups)
+        {
+            if (targetGroups.Count == 0) return false;
+            Content c = targetGroups.First().Content;
+            List<Group> groups = targetGroups.Where(t => board.GetGroupLiberties(t).Count == 2).ToList();
+            if (groups.Count > 0)
+            {
+                //make move at liberty
+                HashSet<Point> liberties = board.GetLibertiesOfGroups(groups);
+                IEnumerable<Board> moveBoards = GameHelper.GetMoveBoards(board, liberties, c.Opposite(), true);
+                //check double atari
+                if (moveBoards.Any(b => AtariHelper.IsDoubleAtari(b, b.Move.Value, b.MoveGroup.Content)))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Double kill atari on target groups.
         /// <see cref="UnitTestProject.LinkHelperTest.LinkHelperTest_DoubleAtariOnSemiSolidEye" />
         /// <see cref="UnitTestProject.LinkHelperTest.LinkHelperTest_DoubleAtariOnLinkage" />
@@ -761,9 +781,10 @@ namespace Go
             List<Group> groups = targetGroups.Where(t => board.GetGroupLiberties(t).Count == 2).ToList();
             if (groups.Count > 0)
             {
-                //double kill atari
+                //make move at liberty
                 HashSet<Point> liberties = board.GetLibertiesOfGroups(groups);
                 IEnumerable<Board> moveBoards = GameHelper.GetMoveBoards(board, liberties, c.Opposite(), true);
+                //check double kill atari
                 if (moveBoards.Any(b => AtariHelper.DoubleKillAtariWithoutEscape(b)))
                     return true;
             }

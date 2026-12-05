@@ -1554,6 +1554,11 @@
             <see cref="!:UnitTestProject.LinkHelperTest.LinkHelperTest_DoubleAtariOnSemiSolidEye" />
             </summary>
         </member>
+        <member name="M:Go.LinkHelper.DoubleAtariOnTargetGroups(Go.Board,System.Collections.Generic.List{Go.Group})">
+            <summary>
+            Double atari on target groups.
+            </summary>
+        </member>
         <member name="M:Go.LinkHelper.DoubleKillAtariOnTargetGroups(Go.Board,System.Collections.Generic.List{Go.Group})">
             <summary>
             Double kill atari on target groups.
@@ -1982,6 +1987,7 @@
             <see cref="!:UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanQiJing_A38_4" />
             Check move at diagonal <see cref="!:UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_GuanZiPu_A37" />
             Check ko fight <see cref="!:UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_Nie1" />
+            Check double atari <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20261204_8" />
             Check for strong neighbour groups <see cref="!:UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_TianLongTu_Q16456" />
             </summary>
         </member>

@@ -1577,6 +1577,7 @@ namespace Go
         /// <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanQiJing_A38_4" />
         /// Check move at diagonal <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_GuanZiPu_A37" />
         /// Check ko fight <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_Nie1" />
+        /// Check double atari <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261204_8" />
         /// Check for strong neighbour groups <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_TianLongTu_Q16456" />
         /// </summary>
         private static Boolean CheckOnePointMoveWithoutDiagonalsInConnectAndDie(GameTryMove tryMove, Board captureBoard)
@@ -1656,6 +1657,9 @@ namespace Go
                     if (KoHelper.IsKoFight(b2, q, c).Item1 || KoHelper.MakeKoFightFromEyePoint(b2, q, c).Item1)
                         return false;
                 }
+                //check double atari
+                if (LinkHelper.DoubleAtariOnTargetGroups(b, b.GetGroupsFromStoneNeighbours()))
+                    return false;
 
                 //check for strong neighbour groups
                 if (WallHelper.StrongNeighbourGroups(b2, b.MoveGroup))
