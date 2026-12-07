@@ -754,12 +754,12 @@ namespace Go
         /// Check eye <see cref="UnitTestProject.RedundantEyeFillerTest.RedundantEyeFillerTest_Scenario_WindAndTime_Q30275" />
         /// <see cref="UnitTestProject.RedundantEyeFillerTest.RedundantEyeFillerTest_Scenario_XuanXuanGo_B12" />
         /// Check increased killer groups <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario3dan17_3" />
+        /// Get first point <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanGo_A151_101Weiqi_9" />
+        /// <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_Corner_B43" />
         /// Check one neighbour group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_TianLongTu_Q2413_4" />
         /// <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_TianLongTu_Q16827_3" />
         /// Check diagonal not cut <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_TianLongTu_Q27661" />
         /// Check diagonal cut <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_Nie61" />
-        /// Get first point <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanGo_A151_101Weiqi_9" />
-        /// <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_Corner_B43" />
         /// Check point next to corner point <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_Phenomena_B12" />
         /// <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanGo_B7" />
         /// Check corner kill formation <see cref="UnitTestProject.RedundantEyeFillerTest.RedundantEyeFillerTest_Scenario_Corner_B8" />
@@ -796,16 +796,20 @@ namespace Go
             if (opponentMove.IncreasedKillerGroups && !WallHelper.IsNonKillableGroup(opponentBoard))
                 return false;
 
-            //check one neighbour group
+            //get first point
             Group killerGroup = GroupHelper.GetDirectKillerGroup(currentBoard, move, c.Opposite());
+            if (killerGroup != null && tryBoard.MoveGroup.Points.Count > 1)
+            {
+                Point p = KillerFormationHelper.FirstPointInKillerGroup(currentBoard, killerGroup, true);
+                if (p.IsEmpty() || move.Equals(p))
+                    return false;
+            }
+
+            //check one neighbour group
             if (killerGroup != null && GroupHelper.GetNeighbourGroupsOfKillerGroup(currentBoard, killerGroup).Count == 1)
             {
                 //check isolated group
                 if (LinkHelper.GetPreviousMoveGroup(currentBoard, opponentBoard).Any(n => !GroupHelper.GetNeighbourGroupsOfKillerGroup(currentBoard, killerGroup).Contains(n)))
-                    return false;
-                //get first point
-                Point p = KillerFormationHelper.FirstPointInKillerGroup(currentBoard, killerGroup, true);
-                if (p.IsEmpty() || move.Equals(p))
                     return false;
                 return true;
             }
@@ -818,20 +822,9 @@ namespace Go
             if (tryBoard.MoveGroup.Points.Count > 1 && LinkHelper.GetDiagonalGroupsWithoutCut(tryBoard).Any() && tryBoard.GetMoveLiberties().Any())
                 return false;
 
-            if (tryBoard.GetNeighbourGroups().Count > 1)
-            {
-                //check diagonal cut
-                if (LinkHelper.FindDiagonalCut(tryBoard).Any())
-                    return false;
-
-                //get first point
-                if (killerGroup != null)
-                {
-                    Point p = KillerFormationHelper.FirstPointInKillerGroup(currentBoard, killerGroup, true);
-                    if (p.IsEmpty() || move.Equals(p))
-                        return false;
-                }
-            }
+            //check diagonal cut
+            if (LinkHelper.FindDiagonalCut(tryBoard).Any())
+                return false;
 
             //check point next to corner point
             if (tryBoard.IsPointNextToCorner() && captureBoard.PointWithinMiddleArea())
@@ -1563,6 +1556,9 @@ namespace Go
                 if (LinkHelper.FindDiagonalCutForLibertyFight(captureBoard, ngroup))
                     return false;
             }
+            //check corner at diagonal
+            if (tryBoard.GetDiagonalNeighbours().Any(n => tryBoard.CornerPoint(n) && tryBoard[n] == c.Opposite()) && LinkHelper.GetDiagonalsAtStoneNeighbours(tryBoard, move, c).All(n => tryBoard.PointWithinMiddleArea(n)))
+                return false;
             return true;
         }
 
