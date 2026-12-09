@@ -2452,6 +2452,7 @@ namespace Go
         /// <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario3dan8_2" />
         /// Check corner <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_Corner_A36" />
         /// Check opponent group in killer group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_WuQingYuan_Q5971_2" />
+        /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261209_8" />
         /// Check tiger mouth at side <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261020_7" />
         /// </summary>
         private static Boolean CoveredPointSideMove(GameTryMove tryMove, GameTryMove opponentMove = null)
@@ -2480,8 +2481,7 @@ namespace Go
             if (opponentBoard.GetMoveLiberties().Any(n => opponentBoard.CornerPoint(n)))
                 return false;
             //check opponent group in killer group
-            List<Group> groups = GroupHelper.GetOpponentGroupsWithinKillerGroup(currentBoard, move, c);
-            if (groups.Count == 1 && groups.First().Points.Count > 1)
+            if (GroupHelper.GetOpponentGroupsWithinKillerGroup(currentBoard, move, c).Any())
                 return false;
             //check tiger mouth at side
             foreach (Point q in ImmovableHelper.FindEmptyTigerMouthAtMove(opponentBoard))
