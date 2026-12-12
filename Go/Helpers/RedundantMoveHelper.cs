@@ -3037,6 +3037,7 @@ namespace Go
         /// Check double atari <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_WindAndTime_Q30224" />
         /// Check opponent at liberty point <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_WindAndTime_Q30199" />
         /// Check capture at liberty point <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario4dan17_2" />
+        /// Check possible ko fight <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261210_7" />
         /// </summary>
         private static Boolean EssentialAtariAtCoveredPoint(GameTryMove tryMove)
         {
@@ -3096,6 +3097,13 @@ namespace Go
             if (!q.IsEmpty() && tryBoard.OneLibertyNeighbourGroup(q, c).Any())
                 return true;
 
+            //check possible ko fight
+            if (!q.IsEmpty() && tryBoard.GetStoneNeighbours(q).Any(n => ImmovableHelper.FindEmptyTigerMouth(tryBoard, n, c)))
+            {
+                Board b = tryBoard.MakeMoveOnNewBoard(q, c);
+                if (b != null && ImmovableHelper.IsSuicidalMove(b, p, c.Opposite()))
+                    return true;
+            }
             return false;
         }
 
