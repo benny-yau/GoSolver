@@ -1926,6 +1926,12 @@
             Check opponent at diagonal <see cref="!:UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_TianLongTu_Q17250_3" />
             </summary>
         </member>
+        <member name="M:Go.RedundantMoveHelper.CheckWeakGroupsForImmovablePointAtDiagonal(Go.GameTryMove,Go.Point)">
+            <summary>
+            Check weak groups for immovable point at diagonal.
+            <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20261216_7" />
+            </summary>
+        </member>
         <member name="M:Go.RedundantMoveHelper.CheckImmovablePointAtDiagonalOnCapture(Go.GameTryMove,Go.Board)">
             <summary>
             Check immovable point at diagonal on capture.
@@ -2686,12 +2692,12 @@
             Check immovable point at diagonal <see cref="!:UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_Scenario_Corner_B30" /> 
             </summary>
         </member>
-        <member name="M:Go.RedundantMoveHelper.CheckImmovableAtDiagonalForNonSuicidalMove(Go.Board,Go.Group,Go.GameTryMove)">
+        <member name="M:Go.RedundantMoveHelper.CheckImmovableAtDiagonalForNonSuicidalMove(Go.GameTryMove,Go.Group,Go.GameTryMove)">
             <summary>
             Check immovable at diagonal for non suicidal move.
             <see cref="!:UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_Scenario_TianLongTu_Q16738" /> 
             Check immovable point <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20260521_7" /> 
-            <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20260515_8" /> 
+            Check eye at diagonal <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20260515_8" /> 
             Check neighbour group with two liberties <see cref="!:UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_Scenario_TianLongTu_Q15618" /> 
             Check side point <see cref="!:UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_Scenario_WuQingYuan_Q31602" /> 
             Check opponent move <see cref="!:UnitTestProject.RedundantNonSuicidalMoveTest.RedundantNonSuicidalMoveTest_Scenario_Side_B29" /> 
