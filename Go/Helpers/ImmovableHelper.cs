@@ -780,12 +780,14 @@ namespace Go
         /// Check one point target group <see cref="UnitTestProject.PreAtariMoveTest.PreAtariMoveTest_Scenario_Corner_A125" />
         /// Check unescapable group <see cref="UnitTestProject.PreAtariMoveTest.PreAtariMoveTest_Scenario_Corner_A85" />
         /// <see cref="UnitTestProject.PreAtariMoveTest.PreAtariMoveTest_Scenario_WuQingYuan_Q31154" />
+        /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261228_7" />
         /// Two pre-atari moves <see cref="UnitTestProject.PreAtariMoveTest.PreAtariMoveTest_Scenario_Corner_A55" />
         /// </summary>
         public static Boolean PreAtariMove(GameTryMove tryMove)
         {
             Board currentBoard = tryMove.CurrentGame.Board;
             Board tryBoard = tryMove.TryGame.Board;
+            Point move = tryBoard.Move.Value;
             Content c = tryBoard.MoveGroup.Content;
             foreach (Group targetGroup in tryBoard.GetGroupsFromStoneNeighbours())
             {
@@ -809,7 +811,7 @@ namespace Go
                 //check unescapable group       
                 foreach (Point liberty in currentBoard.GetGroupLiberties(targetGroup))
                 {
-                    if (!IsSuicidalMoveForBothPlayers(tryBoard, liberty)) continue;
+                    if (liberty.Equals(move) || !ImmovableHelper.IsSuicidalMove(tryBoard, liberty, c.Opposite())) continue;
                     Board b = currentBoard.MakeMoveOnNewBoard(liberty, c.Opposite());
                     if (b == null) continue;
                     foreach (Group group in b.AtariTargets)
@@ -834,8 +836,7 @@ namespace Go
         {
             Board tryBoard = tryMove.TryGame.Board;
             Content c = tryBoard.MoveGroup.Content;
-            if (tryBoard.PointWithinMiddleArea())
-                return false;
+            if (tryBoard.PointWithinMiddleArea()) return false;
             foreach (Group group in tryBoard.OpponentGroupsAtDiagonalNeighbour())
             {
                 if (group.Points.Count != 1) continue;

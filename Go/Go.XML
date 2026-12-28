@@ -868,6 +868,7 @@
             Check one point target group <see cref="!:UnitTestProject.PreAtariMoveTest.PreAtariMoveTest_Scenario_Corner_A125" />
             Check unescapable group <see cref="!:UnitTestProject.PreAtariMoveTest.PreAtariMoveTest_Scenario_Corner_A85" />
             <see cref="!:UnitTestProject.PreAtariMoveTest.PreAtariMoveTest_Scenario_WuQingYuan_Q31154" />
+            <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20261228_7" />
             Two pre-atari moves <see cref="!:UnitTestProject.PreAtariMoveTest.PreAtariMoveTest_Scenario_Corner_A55" />
             </summary>
         </member>
@@ -2944,6 +2945,21 @@
             Third level mapping.
             </summary>
         </member>
+        <member name="M:Go.JsonHelper.FirstLevelSolution(Go.Point)">
+            <summary>
+            First level solution.
+            </summary>
+        </member>
+        <member name="M:Go.JsonHelper.SecondLevelSolution(Newtonsoft.Json.Linq.JObject,Go.Point,Go.Point)">
+            <summary>
+            Second level solution.
+            </summary>
+        </member>
+        <member name="M:Go.JsonHelper.ThirdLevelSolution(Newtonsoft.Json.Linq.JObject,Go.Point,Go.Point)">
+            <summary>
+            Third level solution.
+            </summary>
+        </member>
         <member name="T:Go.MappingVerification">
             <summary>
             Verification of the json map by searching for opponent moves after sixth move.
@@ -2990,9 +3006,14 @@
             Make move on the board and check if game has ended by confirm alive or end of solution.
             </summary>
         </member>
-        <member name="M:Go.MonteCarloMapping.MapAnswerNodeToJson(Go.Game,Go.Point,Go.Node,System.Boolean)">
+        <member name="M:Go.MonteCarloMapping.MapAnswerNodeToJson(Go.Game,Go.Point,Go.Node)">
             <summary>
             Map all three levels from answer node to json map.
+            </summary>
+        </member>
+        <member name="M:Go.MonteCarloMapping.MapFinalAnswer(Go.Game,Go.Node)">
+            <summary>
+            Map final answer.
             </summary>
         </member>
         <member name="M:Go.MonteCarloMapping.MonteCarloMapFirstSecondMove(Go.Game,Go.Point,Go.Point)">
@@ -3101,7 +3122,7 @@
         </member>
         <member name="M:Go.MonteCarloGame.GetAnswerJson(Go.Game,Go.Node)">
             <summary>
-            Json for search answer.
+            Get answer json.
             </summary>
         </member>
         <member name="M:Go.MonteCarloGame.GetHeatMap(Go.Game)">

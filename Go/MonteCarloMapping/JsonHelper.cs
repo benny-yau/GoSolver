@@ -196,5 +196,95 @@ namespace Go
             return thirdLevel;
         }
 
+        /// <summary>
+        /// First level solution.
+        /// </summary>
+        public static JObject FirstLevelSolution(Point firstMovePt)
+        {
+            JObject firstLevel = new JObject
+                    {
+                        { "FirstMove",
+                            new JObject {
+                                { "x", firstMovePt.x },
+                                { "y", firstMovePt.y }
+                            }
+                        }
+                    };
+            return firstLevel;
+        }
+
+        /// <summary>
+        /// Second level solution.
+        /// </summary>
+        public static JObject SecondLevelSolution(JObject firstLevel, Point secondMovePt, Point thirdMovePt)
+        {
+            JArray secondLevelList;
+            if (firstLevel["SecondLevel"] == null)
+            {
+                secondLevelList = new JArray();
+                firstLevel.Add("SecondLevel", secondLevelList);
+            }
+            else
+            {
+                secondLevelList = (JArray)firstLevel["SecondLevel"];
+            }
+
+            JObject secondLevel = (JObject)(secondLevelList.Where(m => (int)m["SecondMove"]["x"] == secondMovePt.x && (int)m["SecondMove"]["y"] == secondMovePt.y && (int)m["ThirdMove"]["x"] == thirdMovePt.x && (int)m["ThirdMove"]["y"] == thirdMovePt.y)).FirstOrDefault();
+
+            if (secondLevel == null)
+            {
+                secondLevel = new JObject
+                    {
+                        { "SecondMove",
+                            new JObject {
+                                { "x", secondMovePt.x },
+                                { "y", secondMovePt.y }
+                            }
+                        },
+                        { "ThirdMove",
+                            new JObject {
+                                { "x", thirdMovePt.x },
+                                { "y", thirdMovePt.y }
+                            }
+                        }
+                    };
+                secondLevelList.Add(secondLevel);
+            }
+            return secondLevel;
+        }
+
+        /// <summary>
+        /// Third level solution.
+        /// </summary>
+        public static JObject ThirdLevelSolution(JObject secondLevel, Point fourthMovePt, Point fifthMovePt)
+        {
+            JArray thirdLevelList;
+            if (secondLevel["ThirdLevel"] == null)
+            {
+                thirdLevelList = new JArray();
+                secondLevel.Add("ThirdLevel", thirdLevelList);
+            }
+            else
+            {
+                thirdLevelList = (JArray)secondLevel["ThirdLevel"];
+            }
+            JObject thirdLevel = new JObject
+            {
+                { "FourthMove",
+                    new JObject {
+                        { "x", fourthMovePt.x },
+                        { "y", fourthMovePt.y }
+                    }
+                },
+                { "FifthMove",
+                    new JObject {
+                        { "x", fifthMovePt.x },
+                        { "y", fifthMovePt.y }
+                    }
+                }
+            };
+            thirdLevelList.Add(thirdLevel);
+            return thirdLevel;
+        }
     }
 }

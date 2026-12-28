@@ -109,11 +109,11 @@ namespace Go
         }
 
         /// <summary>
-        /// Json for search answer.
+        /// Get answer json.
         /// </summary>
         public static String GetAnswerJson(Game game, Node answerNode)
         {
-            JObject json = MonteCarloMapping.MapAnswerNodeToJson(game, Game.PassMove, answerNode, false);
+            JObject json = MonteCarloMapping.MapFinalAnswer(game, answerNode);
             return JsonConvert.SerializeObject(json);
         }
 

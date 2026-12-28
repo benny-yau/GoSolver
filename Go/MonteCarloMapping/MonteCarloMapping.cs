@@ -230,10 +230,9 @@ namespace Go
         /// <summary>
         /// Map all three levels from answer node to json map.
         /// </summary>
-        public static JObject MapAnswerNodeToJson(Game g, Point firstMovePt, Node answerNode, Boolean getMappedJson = true)
+        public static JObject MapAnswerNodeToJson(Game g, Point firstMovePt, Node answerNode)
         {
-            JArray json = new JArray();
-            if (getMappedJson) json = JsonHelper.GetMappedJson(g);
+            JArray json = JsonHelper.GetMappedJson(g);
             //first level
             Point answerMove = (answerNode != null && answerNode.State.Game.Board.Move != null) ? answerNode.State.Game.Board.Move.Value : Game.PassMove;
             JObject firstLevel = JsonHelper.FirstLevelMapping(json, firstMovePt, answerMove);
@@ -254,6 +253,34 @@ namespace Go
                     Point sixthMove = new Point((int)move2["SecondMove"]["x"], (int)move2["SecondMove"]["y"]);
                     if (fifthMove.Equals(Game.PassMove)) continue;
                     JsonHelper.ThirdLevelMapping(secondLevel, fifthMove, sixthMove);
+                }
+            }
+            return firstLevel;
+        }
+
+        /// <summary>
+        /// Map final answer.
+        /// </summary>
+        public static JObject MapFinalAnswer(Game g, Node answerNode)
+        {
+            //first level
+            Point answerMove = (answerNode != null && answerNode.State.Game.Board.Move != null) ? answerNode.State.Game.Board.Move.Value : Game.PassMove;
+            JObject firstLevel = JsonHelper.FirstLevelSolution(answerMove);
+            //second level
+            foreach (JObject move in answerNode.PrunedJson)
+            {
+                Point thirdMove = new Point((int)move["FirstMove"]["x"], (int)move["FirstMove"]["y"]);
+                Point fourthMove = new Point((int)move["SecondMove"]["x"], (int)move["SecondMove"]["y"]);
+                if (thirdMove.Equals(Game.PassMove)) continue;
+                JObject secondLevel = JsonHelper.SecondLevelSolution(firstLevel, thirdMove, fourthMove);
+                if (move["SecondLevel"] == null) continue;
+                //third level
+                foreach (JObject move2 in move["SecondLevel"])
+                {
+                    Point fifthMove = new Point((int)move2["FirstMove"]["x"], (int)move2["FirstMove"]["y"]);
+                    Point sixthMove = new Point((int)move2["SecondMove"]["x"], (int)move2["SecondMove"]["y"]);
+                    if (fifthMove.Equals(Game.PassMove)) continue;
+                    JsonHelper.ThirdLevelSolution(secondLevel, fifthMove, sixthMove);
                 }
             }
             return firstLevel;
