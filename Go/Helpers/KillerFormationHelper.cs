@@ -87,6 +87,7 @@ namespace Go
             foreach (Board b in GameHelper.GetMoveBoards(board, emptyPoints, c))
             {
                 if (!IsKillerFormationFromFunc(b)) continue;
+                if (b.CapturedList.Any()) continue;
                 count++;
                 if (count >= requiredCount)
                     return (true, b);
@@ -219,6 +220,10 @@ namespace Go
                 if (ThreePointMoveBinding(tryBoard, currentBoard))
                     return true;
 
+                //check atari for two liberty group
+                if (CheckAtariForTwoLibertyGroup(tryBoard))
+                    return true;
+
                 //corner three formation
                 if (CornerThreeFormation(tryBoard))
                     return true;
@@ -263,8 +268,8 @@ namespace Go
         /// Check two liberty group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_GuanZiPu_A2Q28_101Weiqi_2" />
         /// Check grid dimension changed <see cref="UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_Corner_A113_2" />
         /// Two kill formations <see cref="UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_XuanXuanGo_A54" />
-        /// Check atari target for one liberty group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanQiJing_A40" />
-        /// Check atari target for two liberty group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_20261113_8" />
+        /// Check atari for one liberty group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanQiJing_A40" />
+        /// Check atari for two liberty group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_20261113_8" />
         /// Check end point extension <see cref="UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_WuQingYuan_Q31471_8" />
         /// <see cref="UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_WuQingYuan_Q31471_9" />
         /// <see cref="UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_WuQingYuan_Q31471_10" />
@@ -332,7 +337,7 @@ namespace Go
             if (!previousKillerFormation && !GridDimensionChanged(previousGroup.Points, tryBoard.MoveGroup.Points))
                 return false;
 
-            //check atari target for one liberty group
+            //check atari for one liberty group
             if (tryBoard.MoveGroupLiberties == 1 && tryBoard.AtariTargets.Any() && captureBoard.MoveGroupLiberties == 2)
             {
                 IEnumerable<Board> moveBoards = GameHelper.GetMoveBoards(captureBoard, captureBoard.MoveGroup.Liberties, c);
@@ -340,12 +345,9 @@ namespace Go
                     return false;
             }
 
-            //check atari target for two liberty group
-            if (tryBoard.MoveGroupLiberties == 2 && tryBoard.AtariTargets.Any())
-            {
-                if (KillerFormationHelper.TryKillFormation(tryBoard, c, tryBoard.MoveGroup.Liberties).Item1)
-                    return false;
-            }
+            //check atari for two liberty group
+            if (CheckAtariForTwoLibertyGroup(tryBoard))
+                return false;
 
             //check end point extension
             if (previousGroup.Points.Count >= 4 && CheckAnyEndPointCovered(tryBoard, tryBoard.MoveGroup))
@@ -360,6 +362,22 @@ namespace Go
                     return false;
             }
             return true;
+        }
+
+        /// <summary>
+        /// Check atari for two liberty group.
+        /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261229_7" />
+        /// </summary>
+        public static Boolean CheckAtariForTwoLibertyGroup(Board tryBoard)
+        {
+            Content c = tryBoard.MoveGroup.Content;
+            if (tryBoard.MoveGroupLiberties == 2 && tryBoard.AtariTargets.Any(n => !ImmovableHelper.UnescapableGroup(tryBoard, n).Item1))
+            {
+                Board b = KillerFormationHelper.TryKillFormation(tryBoard, c, tryBoard.MoveGroup.Liberties).Item2;
+                if (b != null && b.MoveGroup.Points.Any(n => SuicideMoveValidWithOneEmptySpaceLeft(b, n)))
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>

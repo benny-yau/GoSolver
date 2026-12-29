@@ -957,12 +957,18 @@
             Check two liberty group <see cref="!:UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_GuanZiPu_A2Q28_101Weiqi_2" />
             Check grid dimension changed <see cref="!:UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_Corner_A113_2" />
             Two kill formations <see cref="!:UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_XuanXuanGo_A54" />
-            Check atari target for one liberty group <see cref="!:UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanQiJing_A40" />
-            Check atari target for two liberty group <see cref="!:UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_20261113_8" />
+            Check atari for one liberty group <see cref="!:UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanQiJing_A40" />
+            Check atari for two liberty group <see cref="!:UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_20261113_8" />
             Check end point extension <see cref="!:UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_WuQingYuan_Q31471_8" />
             <see cref="!:UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_WuQingYuan_Q31471_9" />
             <see cref="!:UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_WuQingYuan_Q31471_10" />
             Check both alive <see cref="!:UnitTestProject.KillerFormationTest.KillerFormationTest_Scenario_XuanXuanGo_A151_101Weiqi" />
+            </summary>
+        </member>
+        <member name="M:Go.KillerFormationHelper.CheckAtariForTwoLibertyGroup(Go.Board)">
+            <summary>
+            Check atari for two liberty group.
+            <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20261229_7" />
             </summary>
         </member>
         <member name="M:Go.KillerFormationHelper.SuicidalEndMove(Go.Board,Go.Board)">
