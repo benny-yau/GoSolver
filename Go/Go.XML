@@ -2543,6 +2543,7 @@
             Check one point neighbour group <see cref="!:UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_20260914_8" />
             Check connect and die at diagonal <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20221023_5" />
             Check capture with two neighbour group <see cref="!:UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_Scenario_GuanZiPu_Q14971" />
+            Check connect and die <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20261230_7" />
             Check liberty fight <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20260601_8" />
             Check three liberty suicide <see cref="!:UnitTestProject.ThreeLibertySuicidalTest.ThreeLibertySuicidalTest_Scenario5dan18_2" />
             </summary>

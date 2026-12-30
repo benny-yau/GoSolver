@@ -809,9 +809,9 @@ namespace Go
                     }
                 }
                 //check unescapable group       
-                foreach (Point liberty in currentBoard.GetGroupLiberties(targetGroup))
+                foreach (Point liberty in targetGroup.Liberties)
                 {
-                    if (liberty.Equals(move) || !ImmovableHelper.IsSuicidalMove(tryBoard, liberty, c.Opposite())) continue;
+                    if (!ImmovableHelper.IsSuicidalMove(tryBoard, liberty, c.Opposite())) continue;
                     Board b = currentBoard.MakeMoveOnNewBoard(liberty, c.Opposite());
                     if (b == null) continue;
                     foreach (Group group in b.AtariTargets)

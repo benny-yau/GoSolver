@@ -3972,6 +3972,7 @@ namespace Go
         /// Check one point neighbour group <see cref="UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_20260914_8" />
         /// Check connect and die at diagonal <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20221023_5" />
         /// Check capture with two neighbour group <see cref="UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_Scenario_GuanZiPu_Q14971" />
+        /// Check connect and die <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261230_7" />
         /// Check liberty fight <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260601_8" />
         /// Check three liberty suicide <see cref="UnitTestProject.ThreeLibertySuicidalTest.ThreeLibertySuicidalTest_Scenario5dan18_2" />
         /// </summary>
@@ -3988,7 +3989,12 @@ namespace Go
                 return true;
 
             //check diagonal at move
-            if (KillerFormationHelper.TigerMouthAtDiagonal(tryBoard).Any(n => n.Points.Count <= 1 || !GroupHelper.IsSingleGroupWithinKillerGroup(capturedBoard, n)))
+            if (KillerFormationHelper.TigerMouthAtDiagonal(tryBoard).Any(n => n.Points.Count == 1 || !GroupHelper.IsSingleGroupWithinKillerGroup(capturedBoard, n)))
+                return false;
+
+            //check real eye
+            List<Point> npoints = capturedBoard.GetStoneNeighbours().Where(n => !n.Equals(move)).ToList();
+            if (GroupHelper.GetKillerGroupsFromPoints(npoints, capturedBoard, c.Opposite()).Any(n => EyeHelper.FindRealEyeWithinEmptySpace(capturedBoard, n)))
                 return false;
 
             if (capturedBoard.MoveGroup.Points.Count == 1)
@@ -4000,16 +4006,16 @@ namespace Go
                 //check immovable for capture move
                 if (!capturedBoard.CornerPoint() && capturedBoard.GetStoneNeighbours().Where(n => !n.Equals(move)).All(s => ImmovableHelper.IsImmovablePoint(capturedBoard, s, c.Opposite()) && LinkHelper.TigerMouthThreatGroup(capturedBoard, s, c.Opposite()) == null))
                     return false;
+            }
 
-                //check one point neighbour group
-                List<Group> groups = tryBoard.OpponentAtStoneNeighbour(move, c).Where(n => tryBoard.PointWithinMiddleArea(n)).Select(n => tryBoard.GetGroupAt(n)).ToList();
-                if (groups.Count == 1 && groups.First().Points.Count == 1 && LinkHelper.GetDiagonalGroups(tryBoard, groups.First()).Count == 1 && !ImmovableHelper.CheckConnectAndDie(tryBoard, groups.First(), false))
-                {
-                    //check connect and die at diagonal
-                    Boolean rc = ImmovableHelper.GetDiagonalsOfTigerMouth(tryBoard, move, c.Opposite()).Any(n => tryBoard[n] == c && ImmovableHelper.CheckConnectAndDie(currentBoard, currentBoard.GetGroupAt(n), false));
-                    if (!rc)
-                        return false;
-                }
+            //check one point neighbour group
+            List<Group> groups = tryBoard.OpponentAtStoneNeighbour(move, c).Where(n => tryBoard.PointWithinMiddleArea(n)).Select(n => tryBoard.GetGroupAt(n)).ToList();
+            if (groups.Count == 1 && groups.First().Points.Count == 1 && LinkHelper.GetDiagonalGroups(tryBoard, groups.First()).Count == 1 && !ImmovableHelper.CheckConnectAndDie(tryBoard, groups.First(), false))
+            {
+                //check connect and die at diagonal
+                Boolean rc = ImmovableHelper.GetDiagonalsOfTigerMouth(tryBoard, move, c.Opposite()).Any(n => tryBoard[n] == c && ImmovableHelper.CheckConnectAndDie(currentBoard, currentBoard.GetGroupAt(n), false));
+                if (!rc)
+                    return false;
             }
 
             //check capture with two neighbour group
@@ -4019,20 +4025,19 @@ namespace Go
                 List<Group> ngroups = capturedBoard.GetGroupsFromStoneNeighbours(move, c);
                 if (ngroups.Count == 2 && ngroups.All(n => WallHelper.IsHostileGroup(capturedBoard, n)))
                 {
+                    //check connect and die
+                    if (groups.Count == 1 && groups.First().Liberties.Count == 2 && ImmovableHelper.CheckConnectAndDie(tryBoard, groups.First()) && !WallHelper.StrongNeighbourGroups(currentBoard, groups.First()))
+                        return true;
                     //check liberty fight
                     Group ngroup = ngroups.First(n => !n.Equals(capturedBoard.MoveGroup));
-                    Boolean rc = ngroup.Liberties.Count == 2 && ImmovableHelper.IsSuicidalMove(capturedBoard, ngroup.Liberties.First(n => !n.Equals(move)), c.Opposite());
+                    if (ngroup.Liberties.Count == 2 && ImmovableHelper.IsSuicidalMove(capturedBoard, ngroup.Liberties.First(n => !n.Equals(move)), c.Opposite()))
+                        return true;
                     //check three liberty suicide
-                    if (!rc && !ImmovableHelper.ConnectAndDieMove(capturedBoard, p, c.Opposite()).Item1)
-                        return false;
+                    if (ImmovableHelper.ConnectAndDieMove(capturedBoard, p, c.Opposite()).Item1 && !ImmovableHelper.ConnectAndDieMove(capturedBoard, p, c).Item1)
+                        return true;
+                    return false;
                 }
             }
-
-            //check real eye
-            List<Point> npoints = capturedBoard.GetStoneNeighbours().Where(n => !n.Equals(move)).ToList();
-            if (GroupHelper.GetKillerGroupsFromPoints(npoints, capturedBoard, c.Opposite()).Any(n => EyeHelper.FindRealEyeWithinEmptySpace(capturedBoard, n)))
-                return false;
-
             return true;
         }
 

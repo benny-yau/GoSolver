@@ -163,8 +163,9 @@ namespace Go
         {
             if (group == null) group = board.MoveGroup;
             else group = board.GetCurrentGroup(group);
-            Boolean rc = board.GetNeighbourGroups(group).Any(n => !WallHelper.IsHostileGroup(board, n));
-            return !rc;
+            if (board.GetNeighbourGroups(group).Any(n => !WallHelper.IsHostileGroup(board, n)))
+                return false;
+            return true;
         }
 
         /// <summary>
