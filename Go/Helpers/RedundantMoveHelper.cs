@@ -2563,7 +2563,6 @@ namespace Go
         #endregion
 
         #region leap move
-
         /// <summary>
         /// Redundant kill leap move.
         /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20250714_8" />
@@ -2987,7 +2986,7 @@ namespace Go
             if (groups.Any(n => ImmovableHelper.CheckConnectAndDie(currentBoard, n) && !ImmovableHelper.CheckConnectAndDie(tryBoard, n)))
                 return true;
             //check three point group
-            if (LinkHelper.IsAbsoluteLinkForGroups(currentBoard, tryBoard) && groups.Any(n => n.Liberties.Count == 1 && n.Points.Count >= 3 && EyeHelper.FindEye(tryBoard, n.Liberties.First(), c)))
+            if (LinkHelper.IsAbsoluteLinkForGroups(currentBoard, tryBoard) && groups.Any(n => n.Liberties.Count == 1 && n.Points.Count == 3 && EyeHelper.FindEye(tryBoard, n.Liberties.First(), c) && ImmovableHelper.UnescapableGroup(currentBoard, n, false).Item1))
                 return true;
             return false;
         }
