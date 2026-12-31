@@ -871,12 +871,6 @@ namespace Go
         /// <summary>
         /// Check link for groups in opponent suicidal connect and die.
         /// <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_TianLongTu_Q16925" />
-        /// Check covered eye at diagonal <see cref="UnitTestProject.SuicidalMoveWithinKillerGroupTest.SuicidalMoveWithinKillerGroupTest_Scenario_TianLongTu_Q16444" />
-        /// Check killer group within suicide group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanGo_A28_101Weiqi_3" />
-        /// Check atari group <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261206_8" />
-        /// Check empty points at stone and diagonal <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_TianLongTu_Q16525" />
-        /// Check connect and die at diagonal groups <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260902_8" />
-        /// Check liberty of weak group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_WuQingYuan_Q31493_2" />
         /// Check ko move at non diagonal groups <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_TianLongTu_Q16525_2" />
         /// Check killer group for three groups <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_WindAndTime_Q30256" />
         /// Check covered point <see cref="UnitTestProject.RedundantEyeFillerTest.RedundantEyeFillerTest_Scenario_AncientJapanese_B6" />
@@ -890,20 +884,13 @@ namespace Go
             Board opponentBoard = opponentMove.TryGame.Board;
             Point move = tryMove.Move;
             Content c = tryMove.MoveContent;
-            Group killerGroup = GroupHelper.GetDirectKillerGroup(currentBoard, move, c.Opposite());
             List<Group> previousGroups = LinkHelper.GetPreviousMoveGroup(currentBoard, opponentBoard);
             //check diagonal groups with all liberties
-            if (previousGroups.Count == 2 && LinkHelper.GetDiagonalGroupsWithAllLiberties(currentBoard, previousGroups[0]).Contains(previousGroups[1]))
-            {
-                //check covered eye at diagonal
-                Boolean rc = killerGroup != null && tryBoard.MoveGroup.Points.Count > 1 && tryBoard.GetDiagonalNeighbours().Any(n => EyeHelper.FindCoveredEye(tryBoard, n, c.Opposite()));
-                //check killer group within suicide group
-                Boolean rc2 = killerGroup != null && GroupHelper.GetKillerGroupsFromPoints(tryBoard.MoveGroup.Liberties, tryBoard, c).Any();
-                //check atari group
-                Boolean rc3 = killerGroup != null && AtariHelper.AtariByGroup(tryBoard).Any();
-                if (!rc && !rc2 && !rc3)
-                    return true;
-            }
+            if (CheckDiagonalGroupsWithAllLibertiesInOpponentSuicidalConnectAndDie(tryMove, opponentMove))
+                return true;
+            //check diagonal groups without cut
+            if (CheckDiagonalGroupsWithoutCutInOpponentSuicidalConnectAndDie(tryMove, opponentMove))
+                return true;
             //check non diagonal groups
             if (previousGroups.Count == 2 && tryBoard.MoveGroup.Points.Count == 1 && !LinkHelper.GetDiagonalGroups(currentBoard, previousGroups[0]).Contains(previousGroups[1]))
             {
@@ -924,19 +911,8 @@ namespace Go
                     return false;
                 return true;
             }
-            //check diagonal groups without cut
-            if (previousGroups.Count == 2 && tryBoard.MoveGroup.Points.Count == 1 && killerGroup == null && tryBoard.GetNeighbourGroups().Any(n => n.Liberties.Count > 2) && LinkHelper.GetDiagonalGroupsWithoutCut(currentBoard, previousGroups[0]).Contains(previousGroups[1]))
-            {
-                //check empty point at stone and diagonal
-                Point? e = LinkHelper.CheckPointBetweenDiagonalsAtMove(tryBoard, Content.Empty);
-                Boolean rc = (e == null || tryBoard[e.Value] == c.Opposite());
-                //check connect and die at diagonal groups
-                Boolean rc2 = LinkHelper.GetDiagonalGroupsWithoutCut(opponentBoard, opponentBoard.MoveGroup, false).Any(n => ImmovableHelper.CheckConnectAndDie(currentBoard, n) && !ImmovableHelper.CheckConnectAndDie(opponentBoard, n));
-                //check liberty of weak group
-                Boolean rc3 = tryBoard.GetNeighbourGroups().Any(n => !WallHelper.IsHostileGroup(tryBoard, n) && n.Liberties.Any(s => tryBoard.GetGroupsFromStoneNeighbours(s, c).Count == 2 && !LinkHelper.GetDiagonalsAtStoneNeighbours(tryBoard, s, c.Opposite()).Any()));
-                if (!rc && !rc2 && !rc3)
-                    return true;
-            }
+
+            Group killerGroup = GroupHelper.GetDirectKillerGroup(currentBoard, move, c.Opposite()); 
             if (killerGroup == null) return false;
             //check covered point
             if (EyeHelper.IsCovered(currentBoard, move, c.Opposite())) return false;
@@ -946,6 +922,66 @@ namespace Go
             //get first point
             Point p = killerGroup.Points.FirstOrDefault(n => currentBoard[n] == Content.Empty && currentBoard.GetGroupsFromStoneNeighbours(n, c).Count() > 1);
             if (p.IsEmpty() || move.Equals(p))
+                return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Check diagonal groups with all liberties in opponent suicidal connect and die.
+        /// Check covered eye at diagonal <see cref="UnitTestProject.SuicidalMoveWithinKillerGroupTest.SuicidalMoveWithinKillerGroupTest_Scenario_TianLongTu_Q16444" />
+        /// Check killer group within suicide group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_XuanXuanGo_A28_101Weiqi_3" />
+        /// Check atari group <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261206_8" />
+        /// </summary>
+        private static Boolean CheckDiagonalGroupsWithAllLibertiesInOpponentSuicidalConnectAndDie(GameTryMove tryMove, GameTryMove opponentMove)
+        {
+            Board currentBoard = tryMove.CurrentGame.Board;
+            Board tryBoard = tryMove.TryGame.Board;
+            Board opponentBoard = opponentMove.TryGame.Board;
+            Point move = tryMove.Move;
+            Content c = tryMove.MoveContent;
+            List<Group> previousGroups = LinkHelper.GetPreviousMoveGroup(currentBoard, opponentBoard);
+            if (previousGroups.Count != 2) return false;
+            if (!LinkHelper.GetDiagonalGroupsWithAllLiberties(currentBoard, previousGroups[0]).Contains(previousGroups[1])) return false;
+            Group killerGroup = GroupHelper.GetDirectKillerGroup(currentBoard, move, c.Opposite());
+            //check covered eye at diagonal
+            if (killerGroup != null && tryBoard.MoveGroup.Points.Count > 1 && tryBoard.GetDiagonalNeighbours().Any(n => EyeHelper.FindCoveredEye(tryBoard, n, c.Opposite())))
+                return false;
+            //check killer group within suicide group
+            if (killerGroup != null && GroupHelper.GetKillerGroupsFromPoints(tryBoard.MoveGroup.Liberties, tryBoard, c).Any())
+                return false;
+            //check atari group
+            if (killerGroup != null && AtariHelper.AtariByGroup(tryBoard).Any())
+                return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Check diagonal groups without cut in opponent suicidal connect and die.
+        /// Check empty points at stone and diagonal <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_TianLongTu_Q16525" />
+        /// Check liberty of weak group <see cref="UnitTestProject.SuicidalRedundantMoveTest.SuicidalRedundantMoveTest_Scenario_WuQingYuan_Q31493_2" />
+        /// </summary>
+        private static Boolean CheckDiagonalGroupsWithoutCutInOpponentSuicidalConnectAndDie(GameTryMove tryMove, GameTryMove opponentMove)
+        {
+            Board currentBoard = tryMove.CurrentGame.Board;
+            Board tryBoard = tryMove.TryGame.Board;
+            Board opponentBoard = opponentMove.TryGame.Board;
+            Point move = tryMove.Move;
+            Content c = tryMove.MoveContent;
+            if (tryBoard.MoveGroup.Points.Count != 1) return false;
+            List<Group> previousGroups = LinkHelper.GetPreviousMoveGroup(currentBoard, opponentBoard);
+            if (previousGroups.Count != 2) return false;
+            if (!LinkHelper.GetDiagonalGroupsWithoutCut(currentBoard, previousGroups[0]).Contains(previousGroups[1])) return false;
+            if (GroupHelper.GetDirectKillerGroup(currentBoard, move, c.Opposite()) != null) return false;
+            if (!tryBoard.GetNeighbourGroups().Any(n => n.Liberties.Count > 2)) return false;
+            //check empty point at stone and diagonal
+            Point? e = LinkHelper.CheckPointBetweenDiagonalsAtMove(tryBoard, Content.Empty);
+            if (e == null || tryBoard[e.Value] == c.Opposite())
+                return false;
+            //check connect and die for diagonal groups without cut
+            if (CheckConnectAndDieForDiagonalGroupsWithoutCut(opponentMove))
+                return false;
+            //check liberty of weak group
+            if (tryBoard.GetNeighbourGroups().Any(n => !WallHelper.IsHostileGroup(tryBoard, n) && n.Liberties.Any(s => tryBoard.GetGroupsFromStoneNeighbours(s, c).Count == 2 && !LinkHelper.GetDiagonalsAtStoneNeighbours(tryBoard, s, c.Opposite()).Any())))
                 return false;
             return true;
         }
@@ -2819,7 +2855,6 @@ namespace Go
         /// Check one empty space left <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_WindAndTime_Q29264" />
         /// Check opponent eye for survival <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_2026725_8" />
         /// Check connect and die for previous groups <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_XuanXuanGo_B31" />
-        /// Check connect and die for diagonal groups <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260918_8" />
         /// Check no eye for survival at stone neighbour <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_WindAndTime_Q30403" />
         /// <see cref="UnitTestProject.NeutralPointMoveTest.NeutralPointMoveTest_Scenario_TianLongTu_Q16571" />
         /// Check possible ko leap move <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260726_8" />
@@ -2848,8 +2883,8 @@ namespace Go
             //check connect and die for previous groups
             if (LinkHelper.GetPreviousMoveGroup(currentBoard, tryBoard).Any(n => ImmovableHelper.CheckConnectAndDie(currentBoard, n)))
                 return false;
-            //check connect and die for diagonal groups
-            if (LinkHelper.GetDiagonalGroupsWithoutCut(tryBoard, tryBoard.MoveGroup, false).Any(n => ImmovableHelper.CheckConnectAndDie(currentBoard, n) && !ImmovableHelper.CheckConnectAndDie(tryBoard, n)))
+            //check connect and die for diagonal groups without cut
+            if (CheckConnectAndDieForDiagonalGroupsWithoutCut(tryMove))
                 return false;
             if (opponentMove != null)
             {
@@ -2935,6 +2970,26 @@ namespace Go
                     return false;
             }
             return true;
+        }
+
+        /// <summary>
+        /// Check connect and die for diagonal groups without cut.
+        /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260918_8" />
+        /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260902_8" />
+        /// Check three point group <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261231_6" />
+        /// </summary>
+        private static Boolean CheckConnectAndDieForDiagonalGroupsWithoutCut(GameTryMove tryMove)
+        {
+            Board tryBoard = tryMove.TryGame.Board;
+            Board currentBoard = tryMove.CurrentGame.Board;
+            Content c = tryBoard.MoveGroup.Content;
+            List<Group> groups = LinkHelper.GetDiagonalGroupsWithoutCut(tryBoard, tryBoard.MoveGroup, false).ToList();
+            if (groups.Any(n => ImmovableHelper.CheckConnectAndDie(currentBoard, n) && !ImmovableHelper.CheckConnectAndDie(tryBoard, n)))
+                return true;
+            //check three point group
+            if (LinkHelper.IsAbsoluteLinkForGroups(currentBoard, tryBoard) && groups.Any(n => n.Liberties.Count == 1 && n.Points.Count >= 3 && EyeHelper.FindEye(tryBoard, n.Liberties.First(), c)))
+                return true;
+            return false;
         }
 
         /// <summary>
@@ -3975,6 +4030,7 @@ namespace Go
         /// Check connect and die <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261230_7" />
         /// Check liberty fight <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260601_8" />
         /// Check three liberty suicide <see cref="UnitTestProject.ThreeLibertySuicidalTest.ThreeLibertySuicidalTest_Scenario5dan18_2" />
+        /// <see cref="UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_Scenario_TianLongTu_Q17132" />
         /// </summary>
         private static Boolean CheckCoveredEyeAtTigerMouth(GameTryMove tryMove, Board capturedBoard, GameTryMove opponentMove = null)
         {
@@ -4033,7 +4089,7 @@ namespace Go
                     if (ngroup.Liberties.Count == 2 && ImmovableHelper.IsSuicidalMove(capturedBoard, ngroup.Liberties.First(n => !n.Equals(move)), c.Opposite()))
                         return true;
                     //check three liberty suicide
-                    if (ImmovableHelper.ConnectAndDieMove(capturedBoard, p, c.Opposite()).Item1 && !ImmovableHelper.ConnectAndDieMove(capturedBoard, p, c).Item1)
+                    if (ImmovableHelper.ConnectAndDieMove(capturedBoard, p, c.Opposite()).Item1)
                         return true;
                     return false;
                 }
