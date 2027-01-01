@@ -2209,7 +2209,7 @@ namespace Go
                 return false;
 
             //kill covered eye at diagonal point
-            if (KillCoveredEyeAtDiagonal(tryBoard, currentBoard))
+            if (KillCoveredEyeAtDiagonal(tryBoard, currentBoard, capturedBoard))
                 return false;
 
             //retrieve liberties other than eye liberty
@@ -3738,7 +3738,7 @@ namespace Go
                             continue;
                     }
                     //check kill covered eye
-                    if (KillCoveredEyeAtDiagonal(tryBoard, currentBoard))
+                    if (KillCoveredEyeAtDiagonal(tryBoard, currentBoard, capturedBoard))
                         continue;
                     //check double atari
                     if (CheckDoubleAtariAtTigerMouth(tryMove, capturedBoard))
@@ -4189,9 +4189,11 @@ namespace Go
         /// Kill covered eye at diagonal point.
         /// <see cref="UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_20221231_6" />
         /// <see cref="UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_20230423_8" />
+        /// Check double atari <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260101_6" />
         /// </summary>
-        private static Boolean KillCoveredEyeAtDiagonal(Board tryBoard, Board currentBoard)
+        private static Boolean KillCoveredEyeAtDiagonal(Board tryBoard, Board currentBoard, Board capturedBoard)
         {
+            Point move = tryBoard.Move.Value;
             Content c = tryBoard.MoveGroup.Content;
             List<Point> diagonalEyes = tryBoard.GetDiagonalNeighbours().Where(n => EyeHelper.FindUncoveredEye(currentBoard, n, c.Opposite()) && EyeHelper.FindCoveredEye(tryBoard, n, c.Opposite())).ToList();
             foreach (Point e in diagonalEyes)
@@ -4200,9 +4202,16 @@ namespace Go
                 List<Group> ngroups = tryBoard.GetGroupsFromStoneNeighbours(e, c);
                 if (ngroups.Any(n => WallHelper.IsNonKillableGroup(tryBoard, n))) continue;
                 List<Group> groups = ngroups.Where(n => n.Liberties.Count <= 2).ToList();
-                if (groups.Count < 2) continue;
-                if (groups.Any(n => tryBoard.GetNeighbourGroups(n).Any(s => s != tryBoard.MoveGroup && !WallHelper.IsNonKillableGroup(tryBoard, s))))
+                if (groups.Count >= 2 && groups.Any(n => tryBoard.GetNeighbourGroups(n).Any(s => s != tryBoard.MoveGroup && !WallHelper.IsNonKillableGroup(tryBoard, s))))
                     return true;
+                //check double atari
+                if (capturedBoard.MoveGroup.Points.Count == 1 && capturedBoard.MoveGroupLiberties == 2)
+                {
+                    Point p = capturedBoard.MoveGroup.Liberties.First(n => !n.Equals(move));
+                    Board b = capturedBoard.MakeMoveOnNewBoard(p, c, true);
+                    if (b != null && b.AtariTargets.Count >= 2)
+                        return true;
+                }
             }
             return false;
         }

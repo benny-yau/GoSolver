@@ -2587,11 +2587,12 @@
             Check connect and die at neighbour group <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20260826_8" />
             </summary>
         </member>
-        <member name="M:Go.RedundantMoveHelper.KillCoveredEyeAtDiagonal(Go.Board,Go.Board)">
+        <member name="M:Go.RedundantMoveHelper.KillCoveredEyeAtDiagonal(Go.Board,Go.Board,Go.Board)">
             <summary>
             Kill covered eye at diagonal point.
             <see cref="!:UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_20221231_6" />
             <see cref="!:UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_20230423_8" />
+            Check double atari <see cref="!:UnitTestProject.DailyGoProblems.DailyGoProblems_20260101_6" />
             </summary>
         </member>
         <member name="M:Go.RedundantMoveHelper.CheckImmovableAtTigerMouthWithoutDiagonal(Go.GameTryMove,Go.GameTryMove)">
