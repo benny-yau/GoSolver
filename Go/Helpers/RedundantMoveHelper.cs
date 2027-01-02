@@ -4026,10 +4026,12 @@ namespace Go
         /// Check one point neighbour group <see cref="UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_20260914_8" />
         /// Check connect and die at diagonal <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20221023_5" />
         /// Check capture with two neighbour group <see cref="UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_Scenario_GuanZiPu_Q14971" />
-        /// Check connect and die <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261230_7" />
         /// Check liberty fight <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260601_8" />
         /// Check three liberty suicide <see cref="UnitTestProject.ThreeLibertySuicidalTest.ThreeLibertySuicidalTest_Scenario5dan18_2" />
         /// <see cref="UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_Scenario_TianLongTu_Q17132" />
+        /// Check killer group <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20261230_7" />
+        /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20270102_7" />
+        /// <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20270102_8" />
         /// </summary>
         private static Boolean CheckCoveredEyeAtTigerMouth(GameTryMove tryMove, Board capturedBoard, GameTryMove opponentMove = null)
         {
@@ -4080,9 +4082,8 @@ namespace Go
                 List<Group> ngroups = capturedBoard.GetGroupsFromStoneNeighbours(move, c);
                 if (ngroups.Count == 2 && ngroups.All(n => WallHelper.IsHostileGroup(capturedBoard, n)))
                 {
-                    //check connect and die
-                    if (groups.Count == 1 && groups.First().Liberties.Count == 2 && ImmovableHelper.CheckConnectAndDie(tryBoard, groups.First()) && !WallHelper.StrongNeighbourGroups(currentBoard, groups.First()))
-                        return true;
+                    if (WallHelper.TargetWithAnyNonKillableGroup(currentBoard, move, c))
+                        return false;
                     //check liberty fight
                     Group ngroup = ngroups.First(n => !n.Equals(capturedBoard.MoveGroup));
                     if (ngroup.Liberties.Count == 2 && ImmovableHelper.IsSuicidalMove(capturedBoard, ngroup.Liberties.First(n => !n.Equals(move)), c.Opposite()))
@@ -4090,7 +4091,10 @@ namespace Go
                     //check three liberty suicide
                     if (ImmovableHelper.ConnectAndDieMove(capturedBoard, p, c.Opposite()).Item1)
                         return true;
-                    return false;
+                    //check killer group
+                    Group killerGroup = GroupHelper.GetDirectKillerGroup(currentBoard, move, c.Opposite());
+                    if (killerGroup == null || !GroupHelper.GetOpponentGroupsWithinKillerGroup(currentBoard, killerGroup).Any())
+                        return false;
                 }
             }
             return true;
@@ -4189,7 +4193,7 @@ namespace Go
         /// Kill covered eye at diagonal point.
         /// <see cref="UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_20221231_6" />
         /// <see cref="UnitTestProject.SurvivalTigerMouthMoveTest.RedundantTigerMouthMove_20230423_8" />
-        /// Check double atari <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20260101_6" />
+        /// Check double atari <see cref="UnitTestProject.DailyGoProblems.DailyGoProblems_20270101_6" />
         /// </summary>
         private static Boolean KillCoveredEyeAtDiagonal(Board tryBoard, Board currentBoard, Board capturedBoard)
         {
